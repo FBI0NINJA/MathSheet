@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MathSheet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6df6'/%3E%3Cpath d='M16 44 L26 20 L36 44' stroke='white' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M20 36 H32' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='24' r='3' fill='white'/%3E%3Ccircle cx='46' cy='40' r='3' fill='white'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #12161d;
+    --ink-2: #5b636f;
+    --ink-3: #8b929d;
+    --line: #e4e7ec;
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --accent: #2f6df6;
+    --accent-soft: #eaf0ff;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { display: grid; grid-template-columns: 348px 1fr; height: 100vh; }
+
+  /* ---------- sidebar ---------- */
+  .side {
+    background: var(--card);
+    border-right: 1px solid var(--line);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .brand { padding: 22px 22px 16px; display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--accent); display: grid; place-items: center; flex: none;
+  }
+  .brand h1 { font-size: 16px; margin: 0; letter-spacing: -.2px; font-weight: 650; }
+  .brand p { margin: 2px 0 0; font-size: 11.5px; color: var(--ink-3); }
+
+  .scroll { overflow-y: auto; padding: 0 22px 18px; flex: 1; }
+  .scroll::-webkit-scrollbar { width: 8px; }
+  .scroll::-webkit-scrollbar-thumb { background: #dcdfe5; border-radius: 8px; }
+
+  .group { padding: 14px 0 4px; }
+  .label { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+  .label .ar { text-transform: none; letter-spacing: 0; font-weight: 500; color: #a6acb6; margin-inline-start: 6px; }
+
+  input[type="text"], input[type="number"] {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px;
+    font: inherit; color: var(--ink); background: #fbfbfc; outline: none;
+  }
+  input[type="text"]:focus, input[type="number"]:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .chip {
+    border: 1px solid var(--line); background: #fbfbfc; color: var(--ink-2);
+    border-radius: 9px; padding: 8px 9px; font: inherit; font-size: 12.5px; text-align: left;
+    cursor: pointer; transition: .12s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chip:hover { border-color: #cfd4dc; color: var(--ink); }
+  .chip.on { background: var(--accent-soft); border-color: #b9cdfb; color: #1b4ecb; font-weight: 600; }
+
+  .seg { display: flex; background: #f1f2f5; border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button {
+    flex: 1; border: 0; background: transparent; font: inherit; font-size: 12.5px; color: var(--ink-2);
+    padding: 7px 4px; border-radius: 8px; cursor: pointer;
+  }
+  .seg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(16,24,40,.10); }
+
+  .row { display: flex; align-items: center; gap: 10px; }
+  .range { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 4px; background: #e6e8ec; outline: none; }
+  .range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(16,24,40,.3); cursor: pointer; }
+  .range::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; background: var(--accent); cursor: pointer; }
+  .val { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12.5px; min-width: 26px; text-align: right; }
+
+  .switch { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+  .switch span { font-size: 13px; }
+  .toggle { width: 40px; height: 23px; border-radius: 99px; background: #d9dce2; position: relative; cursor: pointer; transition: .15s; flex: none; border: 0; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { left: 20px; }
+
+  .seedrow { display: flex; gap: 6px; }
+  .seedrow input { font-variant-numeric: tabular-nums; }
+  .icon-btn { border: 1px solid var(--line); background: #fbfbfc; border-radius: 9px; width: 38px; flex: none; cursor: pointer; display: grid; place-items: center; color: var(--ink-2); }
+  .icon-btn:hover { color: var(--accent); border-color: #b9cdfb; }
+
+  .actions { padding: 14px 22px 18px; border-top: 1px solid var(--line); display: grid; gap: 8px; background: var(--card); }
+  .btn {
+    border: 0; border-radius: 10px; padding: 12px 14px; font: inherit; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px; transition: .12s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 1px 2px rgba(47,109,246,.4); }
+  .btn-primary:hover { background: #2560e0; }
+  .btn-ghost { background: #f1f2f5; color: var(--ink-2); }
+  .btn-ghost:hover { background: #e8eaee; color: var(--ink); }
+  .btn:active { transform: translateY(1px); }
+  .hint { font-size: 11px; color: var(--ink-3); text-align: center; margin-top: 2px; }
+
+  /* ---------- preview ---------- */
+  .stage { overflow-y: auto; padding: 28px 32px 60px; }
+  .stage::-webkit-scrollbar { width: 10px; }
+  .stage::-webkit-scrollbar-thumb { background: #d7dae0; border-radius: 10px; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin: 0 auto 18px; max-width: 780px; }
+  .meta { font-size: 12px; color: var(--ink-3); }
+  .meta b { color: var(--ink-2); font-weight: 600; }
+
+  .page {
+    background: #fff; width: 100%; max-width: 780px; margin: 0 auto 22px;
+    border-radius: 6px; box-shadow: var(--shadow); padding: 46px 52px 44px;
+    position: relative; display: flex; flex-direction: column; min-height: 660px;
+  }
+  .page::before { content: ""; position: absolute; left: 52px; top: 46px; width: 26px; height: 3px; background: var(--accent); border-radius: 2px; }
+  .p-title { font-size: 23px; font-weight: 700; letter-spacing: -.3px; margin: 16px 0 2px; }
+  .p-sub { font-size: 12px; color: var(--ink-3); margin-bottom: 20px; }
+  .p-fields { display: flex; gap: 26px; font-size: 12.5px; color: #3b414b; padding-bottom: 10px; border-bottom: 1px solid #e8eaee; }
+  .p-fields span { flex: 1; }
+  .p-fields i { display: inline-block; border-bottom: 1px solid #c9ced6; height: 12px; }
+
+  .qs { display: grid; gap: 0 26px; margin-top: 16px; flex: 1; align-content: start; }
+  .q { display: flex; gap: 8px; font-size: 15.5px; line-height: 1.35; padding: 10px 0; align-items: baseline; }
+  .q .n { color: #a8aeb8; font-weight: 600; font-size: 11.5px; min-width: 16px; font-variant-numeric: tabular-nums; }
+  .q .t { flex: 1; }
+
+  .key-title { font-size: 19px; font-weight: 700; margin: 16px 0 2px; }
+  .keys { display: grid; gap: 0 26px; margin-top: 16px; flex: 1; align-content: start; }
+  .k { display: flex; gap: 8px; font-size: 13.5px; padding: 7px 0; color: #2b313a; }
+  .k .n { color: #a8aeb8; min-width: 16px; font-variant-numeric: tabular-nums; }
+
+  .foot { margin-top: 18px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; justify-content: space-between; font-size: 10.5px; color: #a8aeb8; }
+
+  .empty { text-align: center; color: var(--ink-3); padding: 80px 0; }
+  .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; height: auto; }
+    .side { border-right: 0; border-bottom: 1px solid var(--line); }
+    .stage { padding: 18px 14px 40px; }
+    .page { padding: 30px 26px 34px; }
+    .page::before { left: 26px; top: 30px; }
+  }
+  @media print {
+    .side, .toolbar { display: none !important; }
+    body { background: #fff; }
+    .app { display: block; height: auto; }
+    .stage { padding: 0; overflow: visible; }
+    .page { box-shadow: none; border-radius: 0; max-width: none; margin: 0; padding: 14mm 14mm; page-break-after: always; }
+    .page:last-child { page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 18 L9 6 L14 18"/><path d="M6 14 H12"/><circle cx="18.5" cy="9" r="1.4" fill="white" stroke="none"/><circle cx="18.5" cy="15" r="1.4" fill="white" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <h1>MathSheet</h1>
+        <p dir="rtl">مولّد أوراق عمل الرياضيات</p>
+      </div>
+    </div>
+
+    <div class="scroll">
+      <div class="group">
+        <div class="label">Title</div>
+        <input type="text" id="title" value="Mathematics Practice" maxlength="60" spellcheck="false">
+      </div>
+
+      <div class="group">
+        <div class="label">Topic <span class="ar" dir="rtl">الموضوع</span></div>
+        <div class="chips" id="topics"></div>
+      </div>
+
+      <div class="group">
+        <div class="label">Difficulty</div>
+        <div class="seg" id="levels">
+          <button data-v="easy">Easy</button>
+          <button data-v="medium" class="on">Medium</button>
+          <button data-v="hard">Hard</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="label">Questions</div>
+        <div class="row">
+          <input type="range" class="range" id="count" min="5" max="50" step="1" value="20">
+          <div class="val" id="countVal">20</div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="label">Columns</div>
+        <div class="seg" id="cols">
+          <button data-v="1">1</button>
+          <button data-v="2" class="on">2</button>
+          <button data-v="3">3</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="switch">
+          <span>Answer key</span>
+          <button class="toggle on" id="key" aria-label="Include answer key"></button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="label">Set number <span class="ar" dir="rtl">رقم المجموعة</span></div>
+        <div class="seedrow">
+          <input type="number" id="seed" value="1" min="0">
+          <button class="icon-btn" id="dice" title="New set">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="download">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+        Download PDF
+      </button>
+      <button class="btn btn-ghost" id="print">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg>
+        Print
+      </button>
+      <div class="hint">Same set number gives the same sheet.</div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="toolbar">
+      <div class="meta" id="meta">Ready</div>
+      <div class="meta" id="pageInfo"></div>
+    </div>
+    <div id="pages"></div>
+  </main>
+</div>
+
+<script>
+const TOPICS = [
+  ["arithmetic", "Arithmetic"],
+  ["fractions", "Fractions"],
+  ["percents", "Percentages"],
+  ["equations", "Equations"],
+  ["orderops", "Order of ops"],
+  ["gcdlcm", "GCD & LCM"],
+  ["powers", "Powers & roots"],
+  ["geometry", "Geometry"]
+];
+
+const state = { topic: "arithmetic", level: "medium", count: 20, columns: 2, seed: 1, key: true, title: "Mathematics Practice" };
+let sheet = null;
+let timer = null;
+
+const $ = (id) => document.getElementById(id);
+
+const topicsEl = $("topics");
+TOPICS.forEach(([v, name]) => {
+  const b = document.createElement("button");
+  b.className = "chip" + (v === state.topic ? " on" : "");
+  b.textContent = name;
+  b.onclick = () => { state.topic = v; [...topicsEl.children].forEach(c => c.classList.toggle("on", c === b)); refresh(); };
+  topicsEl.appendChild(b);
+});
+
+$("levels").querySelectorAll("button").forEach(b => b.onclick = () => {
+  state.level = b.dataset.v;
+  $("levels").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  refresh();
+});
+
+$("cols").querySelectorAll("button").forEach(b => b.onclick = () => {
+  state.columns = +b.dataset.v;
+  $("cols").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  refresh();
+});
+
+$("count").oninput = (e) => { state.count = +e.target.value; $("countVal").textContent = state.count; refresh(); };
+$("seed").onchange = (e) => { state.seed = +e.target.value || 0; refresh(); };
+$("title").oninput = (e) => { state.title = e.target.value; refresh(); };
+$("key").onclick = () => { state.key = !state.key; $("key").classList.toggle("on", state.key); refresh(); };
+$("dice").onclick = () => { state.seed = Math.floor(Math.random() * 900000) + 100000; $("seed").value = state.seed; refresh(); };
+$("print").onclick = () => window.print();
+
+function payload() {
+  return { topic: state.topic, level: state.level, count: state.count, columns: state.columns, seed: state.seed, key: state.key, title: state.title || "Mathematics Practice" };
+}
+
+function refresh() {
+  clearTimeout(timer);
+  timer = setTimeout(load, 140);
+}
+
+async function load() {
+  $("meta").textContent = "Building…";
+  try {
+    const res = await fetch("/api/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload()) });
+    sheet = await res.json();
+    render();
+  } catch (err) {
+    $("meta").textContent = "Could not build the sheet.";
+  }
+}
+
+function render() {
+  const s = sheet;
+  $("meta").innerHTML = `<b>${s.topic_name}</b> · ${s.level_name} · ${s.questions.length} questions · set ${s.seed}`;
+  $("pageInfo").textContent = s.key ? "2 pages" : "1 page";
+
+  const per = Math.ceil(s.questions.length / s.columns);
+  let cells = "";
+  for (let i = 0; i < s.questions.length; i++) {
+    cells += `<div class="q"><div class="n">${i + 1}</div><div class="t">${escapeHtml(s.questions[i].text)}</div></div>`;
+  }
+
+  let html = `<section class="page">
+    <div class="p-title">${escapeHtml(s.title)}</div>
+    <div class="p-sub">${escapeHtml(s.topic_name)} · ${escapeHtml(s.level_name)} · ${s.questions.length} questions</div>
+    <div class="p-fields"><span>Name: <i style="width:58%"></i></span><span>Date: <i style="width:44%"></i></span><span>Score: <i style="width:26%"></i></span></div>
+    <div class="qs" style="grid-template-columns:repeat(${s.columns},1fr); grid-auto-flow:column; grid-template-rows:repeat(${per},auto)">${cells}</div>
+    <div class="foot"><span>MathSheet · set ${s.seed}</span><span>page 1</span></div>
+  </section>`;
+
+  if (s.key) {
+    let ks = "";
+    s.questions.forEach((q, i) => { ks += `<div class="k"><div class="n">${i + 1}</div><div>${escapeHtml(q.answer)}</div></div>`; });
+    const kPer = Math.ceil(s.questions.length / 3);
+    html += `<section class="page">
+      <div class="key-title">Answer Key</div>
+      <div class="p-sub">${escapeHtml(s.topic_name)} · ${escapeHtml(s.level_name)} · set ${s.seed}</div>
+      <div class="keys" style="grid-template-columns:repeat(3,1fr); grid-auto-flow:column; grid-template-rows:repeat(${kPer},auto)">${ks}</div>
+      <div class="foot"><span>MathSheet · set ${s.seed}</span><span>page 2</span></div>
+    </section>`;
+  }
+
+  $("pages").innerHTML = html;
+}
+
+function escapeHtml(t) {
+  return t.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+$("download").onclick = async () => {
+  const btn = $("download");
+  const old = btn.innerHTML;
+  btn.innerHTML = '<div class="spinner"></div> Making PDF…';
+  btn.disabled = true;
+  try {
+    const res = await fetch("/api/pdf", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload()) });
+    if (!res.ok) throw new Error("pdf");
+    const blob = await res.blob();
+    const name = (res.headers.get("Content-Disposition") || "").match(/filename="?([^";]+)"?/);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name ? name[1] : "worksheet.pdf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (err) {
+    $("meta").textContent = "Could not make the PDF. Try again.";
+  }
+  btn.innerHTML = old;
+  btn.disabled = false;
+};
+
+load();
+</script>
+</body>
+</html>
