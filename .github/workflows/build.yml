@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-main
+  cancel-in-progress: false
+
 jobs:
   windows:
     name: Windows build and release
@@ -36,15 +40,22 @@ jobs:
         run: go build -trimpath -ldflags="-s -w" -o MathSheet.exe .
 
       - name: Keep the fonts in the repository
+        continue-on-error: true
         shell: bash
         run: |
-          if [ -n "$(git status --porcelain font-regular.ttf font-bold.ttf)" ]; then
-            git config user.name "Ahmed Sayed"
-            git config user.email "FBI0NINJA@users.noreply.github.com"
-            git add font-regular.ttf font-bold.ttf
-            git commit -m "Add bundled fonts"
-            git push origin HEAD:main
+          if [ -z "$(git status --porcelain font-regular.ttf font-bold.ttf)" ]; then
+            echo "fonts are already in the repository"
+            exit 0
           fi
+          git config user.name "Ahmed Sayed"
+          git config user.email "FBI0NINJA@users.noreply.github.com"
+          git add font-regular.ttf font-bold.ttf
+          git commit -m "Add bundled fonts"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          echo "::warning::fonts could not be pushed, the build continues without them"
 
       - name: Release
         shell: bash
@@ -96,11 +107,18 @@ jobs:
           cp page-2.png screenshot-answers.png
 
       - name: Keep the screenshots in the repository
+        continue-on-error: true
         run: |
           git config user.name "Ahmed Sayed"
           git config user.email "FBI0NINJA@users.noreply.github.com"
           git add screenshot-app.png screenshot-sheet.png screenshot-answers.png
-          if ! git diff --cached --quiet; then
-            git commit -m "Update screenshots"
-            git push origin HEAD:main
+          if git diff --cached --quiet; then
+            echo "screenshots unchanged"
+            exit 0
           fi
+          git commit -m "Update screenshots"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          echo "::warning::screenshots could not be pushed"
